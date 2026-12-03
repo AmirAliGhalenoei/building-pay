@@ -43,6 +43,7 @@ INSTALLED_APPS = [
 
     # project apps
     "accounts.apps.AccountsConfig",
+    "buildings.apps.BuildingsConfig",
 
     # included apps
     "corsheaders",
