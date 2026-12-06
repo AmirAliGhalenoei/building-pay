@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     # project apps
     "accounts.apps.AccountsConfig",
     "buildings.apps.BuildingsConfig",
+    "billings.apps.BillingsConfig",
 
     # included apps
     "corsheaders",
