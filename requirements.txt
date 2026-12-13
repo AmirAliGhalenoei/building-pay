@@ -2,11 +2,14 @@ asgiref==3.13.0
 attrs==26.1.0
 Django==5.2.19
 django-cors-headers==4.9.0
+django-jalali==7.4.0
 django-redis==6.0.0
 djangorestframework==3.18.3
 djangorestframework_simplejwt==5.5.1
 drf-spectacular==0.30.0
 inflection==0.5.1
+jalali_core==1.0.0
+jdatetime==6.1.1
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
 psycopg==3.3.8

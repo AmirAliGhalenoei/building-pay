@@ -43,8 +43,8 @@ class Building(models.Model):
 class Membership(models.Model):
 
     class Role(models.TextChoices):
-        Manager = "manager", "Manager"
-        Resident = "resident", "Resident"
+        Manager = "manager", "مدیر"
+        Resident = "resident", "ساکن"
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="member_ships")
     building = models.ForeignKey(Building, on_delete=models.CASCADE, related_name="building_member_ships")
@@ -66,6 +66,7 @@ class Unit(models.Model):
     building = models.ForeignKey(Building, on_delete=models.CASCADE, related_name="building_units")
     number = models.CharField(max_length=80)
     floor = models.IntegerField(null=True, blank=True)
+    number_of_people = models.IntegerField()
 
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)

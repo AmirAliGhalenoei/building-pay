@@ -4,6 +4,7 @@ from rest_framework.validators import UniqueTogetherValidator
 
 from .models import Building, Unit, Membership
 
+from billings.serializers import ListBillsSerializer
 
 class BuildingSerializer(serializers.ModelSerializer):
     building = serializers.SerializerMethodField(read_only=True)
@@ -22,28 +23,34 @@ class BuildingSerializer(serializers.ModelSerializer):
 
 class DetailBuildingSerializer(serializers.ModelSerializer):
     residents_building = serializers.SerializerMethodField()
+    bills = serializers.SerializerMethodField()
+    
     class Meta:
         model = Building
         fields = "__all__"
 
     def get_residents_building(self, obj):
-            user = self.context["request"].user
-            residents = obj.building_member_ships.exclude(user=user, role=Membership.Role.Manager)
-            return ShowResidents(instance=residents, many=True).data
+        user = self.context["request"].user
+        residents = obj.building_member_ships.exclude(user=user, role=Membership.Role.Manager)
+        return ShowResidents(instance=residents, many=True).data
+
+    def get_bills(self, obj):
+        bills = obj.bills.all()
+        return ListBillsSerializer(instance=bills, many=True).data
 
 class JoinBuildingSerializer(serializers.ModelSerializer):
     class Meta:
         model = Building
         fields = ["name", "address", "plaque", "number_of_units"]
 
-
 class CreateBuildingSerializer(serializers.ModelSerializer):
     number = serializers.CharField(required=False, allow_blank=True)
     floor = serializers.IntegerField(required=False, allow_null=True)
+    number_of_people = serializers.IntegerField(required=False, allow_null=True)
 
     class Meta:
         model = Building
-        fields = ["name", "address", "plaque", "number_of_units", "merchant_code", "number", "floor"]
+        fields = ["name", "address", "plaque", "number_of_units", "merchant_code", "number", "floor", "number_of_people"]
         validators=[
             UniqueTogetherValidator(
                 queryset=Building.objects.all(),
@@ -57,6 +64,7 @@ class CreateBuildingSerializer(serializers.ModelSerializer):
         user = self.context["request"].user
         number = validated_data.pop("number", None)
         floor = validated_data.pop("floor", None)
+        number_of_people = validated_data.pop("number_of_people", None)
 
         building = Building.objects.create(**validated_data)
 
@@ -71,6 +79,7 @@ class CreateBuildingSerializer(serializers.ModelSerializer):
                 building=building,
                 number=number,
                 floor=floor,
+                number_of_people=number_of_people,
             )
 
             membership.unit = unit
@@ -81,12 +90,12 @@ class CreateBuildingSerializer(serializers.ModelSerializer):
 class UpdateBuildingSerializer(serializers.ModelSerializer):
     class Meta:
         model = Building
-        fields = ["name", "address", "plaque"]
+        fields = ["name", "address", "plaque", "number_of_units", "merchant_code"]
 
 class CreateUnitSerializer(serializers.ModelSerializer):
     class Meta:
         model = Unit
-        fields = ("number", "floor")
+        fields = ("number", "floor", "number_of_people")
 
     def validate(self, attrs):
         building = self.context["building"]
@@ -100,12 +109,12 @@ class CreateUnitSerializer(serializers.ModelSerializer):
 class UpdateUnitSerializer(serializers.ModelSerializer):
     class Meta:
         model = Unit
-        fields = ("number", "floor")
+        fields = ("number", "floor", "number_of_people")
 
 class JoinResidentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Unit
-        fields = ("number", "floor")
+        fields = ("number", "floor", "number_of_people")
 
     def validate(self, attrs):
         building = self.context["building"]

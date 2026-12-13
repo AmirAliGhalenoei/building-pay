@@ -34,9 +34,9 @@ class DetailBuildingView(APIView):
     serializer_class = DetailBuildingSerializer
     permission_classes = [IsAuthenticated]
 
-    def get(self, request, building_id):
+    def get(self, request, building_slug):
         try:
-            building = Building.objects.get(id=building_id)
+            building = Building.objects.get(slug=building_slug)
         except Building.DoesNotExist:
             return Response({"message":"Such a building does not exist."}, status=status.HTTP_404_NOT_FOUND)
 
@@ -199,7 +199,7 @@ class JoinResidentView(APIView):
         return Response(data=serializer_data.errors, status=status.HTTP_400_BAD_REQUEST)
 
 class KickMemberView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsManagerRole]
 
     def delete(self, request, member_id):
         try:
@@ -258,6 +258,9 @@ class DetailMembershipView(APIView):
     def get(self, request, member_id):
         try:
             membership = Membership.objects.get(id=member_id)
+
+            if membership.role == Membership.Role.Manager:
+                return Response({"message":"Go to the My Buildings section."}, status=status.HTTP_400_BAD_REQUEST)
 
             if membership.user != request.user:
                 return Response({"message":"You do not have access to edit this information."}, status=status.HTTP_403_FORBIDDEN)

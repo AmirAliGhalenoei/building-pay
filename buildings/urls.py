@@ -3,7 +3,7 @@ from .import views
 
 urlpatterns = [
     path("",views.BuildingsView.as_view()),
-    path("<int:building_id>/",views.DetailBuildingView.as_view()),
+    path("<slug:building_slug>/",views.DetailBuildingView.as_view()),
     path("memberships/",views.MyMembershipsView.as_view()),
     path("memberships/<int:member_id>/",views.DetailMembershipView.as_view()),
     path("create/",views.CreateBuildingView.as_view()),
